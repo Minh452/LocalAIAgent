@@ -56,7 +56,7 @@ except Exception:  # 没装也不影响主功能
 # ---------------------------------------------------------------- 基础配置
 
 APP_NAME = "本地 AI 电脑助手"
-APP_VERSION = "3.9.3"
+APP_VERSION = "3.9.4"
 
 _raw_host = os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434").strip()
 if not _raw_host.startswith("http"):
@@ -122,6 +122,415 @@ SYSTEM_PROMPT = (
 
 UI_FONT = "Microsoft YaHei UI"
 MONO_FONT = "Consolas"
+
+# ---------------------------------------------------------------- 中英文界面
+UI_LANG = "zh"
+_I18N_HOOKED = False
+
+EN_TEXT = {
+    # 品牌 / 通用
+    "本地 AI 电脑助手": "Local AI Assistant",
+    "本地 AI 电脑助手 v": "Local AI Assistant v",
+    "设置": "Settings", "知识库": "Knowledge Base", "清空对话": "Clear Chat",
+    "打开输出目录": "Open Output Folder", "导出对话": "Export Chat",
+    "选择代码项目": "Choose Code Project", "自动批准工具": "Auto-approve tools",
+    "允许执行命令": "Allow shell commands", "计划模式": "Plan mode",
+    "运行": "Run", "用量": "Usage", "文件": "Files",
+    "上下文 ▾": "Context ▾", "上下文": "Context", "标准": "Standard",
+    "标准 ▾": "Standard ▾", "计划": "Plan", "自动执行": "Auto-run",
+    "工具需确认，默认不允许执行命令": "Tools need confirmation; shell commands are off by default",
+    "只输出步骤，不调用任何工具": "Output steps only; do not call any tools",
+    "自动批准工具并允许执行命令": "Auto-approve tools and allow shell commands",
+    "Enter 发送 · / 命令 · Esc 停止": "Enter to send · / for commands · Esc to stop",
+    "0 步 · 生成 - t/s": "0 steps · gen - t/s",
+    "0 tok · 上下文 -": "0 tok · context -",
+    "输入你的任务，或输入 / 查看命令…": "Type a task, or / for commands…",
+    "就绪": "Ready", "空": "Empty", "侧\n栏\n›": "S\ni\nd\ne\n›",
+    "← 返回对话": "← Back to Chat", "选择": "Choose", "打开": "Open",
+    "默认": "Default", "删除": "Delete", "关闭": "Close",
+    "打开目录": "Open folder", "打开 CSV": "Open CSV",
+    "保存修改": "Save changes", "保存修改 ●": "Save changes ●",
+    "安装": "Install", "使用": "Use", "已安装": "Installed",
+    "重新检测": "Detect again", "重新扫描": "Rescan", "清理缓存": "Clean Cache",
+    "搜索": "Search", "取 消": "Cancel", "允许": "Allow", "拒绝": "Deny",
+    "允 许": "Allow", "拒 绝": "Deny", "取消": "Cancel",
+    # 左栏 / 记忆
+    "上下文记忆": "Context Memory", "自动总结": "Auto-summarize",
+    "+ 加要求": "+ Add requirement", "立即总结": "Summarize now",
+    "清空记忆": "Clear memory", "工作区": "Workspace", "会话": "Chats",
+    "记忆": "Memory", "＋ 新建对话": "＋ New Chat",
+    "搜索会话": "Search chats", "右键会话：置顶 / 重命名 / 删除": "Right-click a chat: Pin / Rename / Delete",
+    "还没有摘要。\n\n聊过几轮后会自动把早期对话压成记忆，也可以点「立即总结」。\n\n想加硬性要求就点「+ 加要求」，写「· 用户要求：…」，它会一直跟着这个对话，总结时也不会被覆盖。": "No summary yet.\n\nAfter a few turns, earlier messages are automatically compressed into memory, or click \"Summarize now\".\n\nTo add a hard requirement, click \"+ Add requirement\" and write \"· User requirement: ...\"; it stays with this chat and is not overwritten.",
+    "暂无记忆": "No memory", "保存修改": "Save changes",
+    # 顶部 / 输入区
+    "硬件占用": "Hardware", "内存": "Memory", "采样中…": "Sampling…",
+    "运行指标": "Run Metrics", "轮次": "Turns", "本轮合计": "Turn total",
+    "本轮输入": "Turn input", "本轮输出": "Turn output",
+    "平均每轮": "Avg / turn", "最近生成": "Last gen", "平均生成": "Avg gen",
+    "最近耗时": "Last time", "用量明细": "Usage Details", "合计 -": "Total -",
+    "时间": "Time", "模型": "Model", "输入": "Input", "输出": "Output",
+    "生成": "Gen", "本次对话用量": "Chat Usage",
+    "输入 - · 输出 - · 0 轮": "Input - · Output - · 0 turns",
+    "上下文占用 -": "Context usage -", "最近一轮": "Last turn",
+    "平均预填充": "Avg prefill", "本轮": "This turn",
+    "右键聊天：复制 / 重生成 / 导出 · Ctrl+R 重生成": "Right-click chat: Copy / Regenerate / Export · Ctrl+R regenerate",
+    "所有对话、知识库与文件均留在本机 · 由 Ollama 本地推理": "All chats, knowledge base and files stay on this PC · Local inference via Ollama",
+    "Ollama：检测中…": "Ollama: checking…", "Ollama：": "Ollama: ",
+    # 项目文件 / 上下文
+    "项目文件": "Project Files", "选择项目目录后显示文件": "Choose a project folder to show files",
+    "名称": "Name", "大小": "Size", "上下文用量": "Context Usage",
+    "系统提示词": "System prompt", "工具定义": "Tool definitions",
+    "对话消息": "Chat messages", "本次会话统计": "Session Stats",
+    "会话统计": "Session Stats", "对话步数（模型调用）": "Steps (model calls)",
+    "Token 合计": "Total tokens", "输入 / 输出": "Input / Output",
+    "平均生成速度": "Avg generation speed", "平均预填充速度": "Avg prefill speed",
+    # 设置页
+    "识别本机配置与软件 → 推荐模型 / 授权软件": "Detect local hardware & apps → recommend models / authorize apps",
+    "电脑配置": "PC Hardware", "处理器": "CPU", "核心 / 线程": "Cores / Threads",
+    "内存": "RAM", "显卡": "GPU", "显存": "VRAM", "磁盘": "Disk", "系统": "OS",
+    "选模型建议": "Model advice",
+    "检测完配置后，这里会给出这台机器适合的模型档位。": "After detection, a suitable model tier for this PC will be shown here.",
+    "适合本机的模型": "Recommended Models",
+    "按显存留 15% 余量估算；点「安装」自动装好 Ollama 并下载模型": "Estimated with 15% VRAM headroom; click Install to set up Ollama and download the model",
+    "一键安装 Ollama + 推荐模型": "One-click install Ollama + model",
+    "本地软件调用": "Local App Access",
+    "自动识别本机可调用的程序；只有勾选的才允许 AI 直接启动": "Detect installed apps; only checked apps may be launched by AI",
+    "允许 AI 启动下面勾选的软件（总开关）": "Allow AI to launch checked apps (master switch)",
+    "正在扫描本机软件…": "Scanning local apps…",
+    "总开关关闭、或软件没勾选时，AI 的启动请求会被直接拒绝；新装了软件点「重新扫描」。": "If the master switch is off or an app is unchecked, launch requests are rejected. Click Rescan after installing new apps.",
+    "偏好设置": "Preferences", "界面语言": "Language",
+    "启动时自动启动 Ollama": "Start Ollama on launch",
+    "显示思考过程与用时": "Show thinking process and time",
+    "自动总结上下文记忆": "Auto-summarize context memory",
+    "关闭软件时退出 Ollama": "Stop Ollama when closing the app",
+    "生成产物保存地址": "Output folder", "对话记录保存地址": "Chat log folder",
+    "清理本机缓存": "Clean Local Cache",
+    "临时文件残留": "Temp file leftovers", "AI 截图缓存": "AI screenshot cache",
+    "不会删除：会话、记忆、知识库、修改备份、对话记录，以及已生成的文档和代码项目。": "Keeps chats, memory, knowledge base, backups, chat logs, and generated documents/projects.",
+    "没有可清理的缓存": "No cache to clean",
+    "当前没有可清理的缓存。\n\n会话、记忆、知识库、修改备份和生成的文件不会动。": "No cache to clean.\n\nChats, memory, knowledge base, backups and generated files are untouched.",
+    "新建文档直接存这里；AI 建的项目放它的 projects 子目录。": "New documents are saved here; AI projects go in its projects subfolder.",
+    "留空＝默认：文档存当前项目目录（没有就桌面），项目存 D:\\mycode。": "Empty = default: documents go to the current project folder (or Desktop), projects to D:\\mycode.",
+    "每轮对话自动追加到这里的 .md 文件，可直接编辑或删除。": "Each turn is appended to a .md file here; edit or delete it freely.",
+    "还没设置产物目录，先点「选择」": "No output folder set; click Choose first",
+    "记录目录不可用": "Chat log folder unavailable",
+    # 知识库
+    "加资料 → 自动切片建索引 → 回答时引用并注明出处": "Add docs → auto chunk & index → cite sources in answers",
+    "添加文件": "Add Files", "添加文件夹": "Add Folder", "重建索引": "Rebuild Index",
+    "已加入的文档": "Indexed Documents", "支持 txt / md / docx / pdf / csv / json 和常见代码文件": "Supports txt / md / docx / pdf / csv / json and common code files",
+    "怎么用": "How it works", "资料只存在本机；检索不到就不硬编": "Files stay on this PC; no guessing when retrieval finds nothing",
+    "回答问题时参考知识库": "Use knowledge base when answering",
+    "打开知识库目录": "Open KB folder",
+    "知识库是空的。\n加进来的文档会切片、建索引，回答时自动挑最相关的几段给模型。": "Knowledge base is empty.\nAdded documents are chunked and indexed; relevant passages are given to the model when answering.",
+    "1. 右上「添加文件」选 docx / pdf / txt / md，或「添加文件夹」整批加": "1. Click \"Add Files\" for docx / pdf / txt / md, or \"Add Folder\" for a batch",
+    "2. 装了 nomic-embed-text 就自动建向量索引（语义检索）；没有就用关键词匹配": "2. With nomic-embed-text installed, a vector index (semantic search) is used; otherwise keyword matching",
+    "3. 提问时程序取最相关的 %d 段（最多 %d 字）拼进提示词，并在回答里标（文件名）": "3. At question time, the top %d chunks (up to %d chars) are added to the prompt and cited as (filename)",
+    "4. 大文件第一次索引要等十几秒到几分钟，状态栏会显示进度": "4. The first index of a large file may take from seconds to minutes; progress is shown in the status bar",
+    "5. 换了资料或改了文件，点「重建索引」；删文件直接点行尾「删除」": "5. After changing files, click \"Rebuild Index\"; delete a file with \"Delete\" at the end of its row",
+    "回答时会参考知识库": "Knowledge base is used for answers",
+    "已关闭：回答不再检索知识库": "Off: answers no longer search the knowledge base",
+    "还没有资料。点右上「添加文件」或「添加文件夹」。": "No documents yet. Click \"Add Files\" or \"Add Folder\" at top right.",
+    "知识库": "Knowledge Base", "向量": "Vector", "关键词": "Keyword",
+    "选择要加入知识库的文件": "Choose files to add to the knowledge base",
+    "支持的文档": "Supported documents", "所有文件": "All files",
+    "选择文件夹（会递归加入支持的文档）": "Choose a folder (supported documents added recursively)",
+    "这些路径里没有支持的文件（txt / md / docx / pdf / 代码）": "No supported files in these paths (txt / md / docx / pdf / code)",
+    "没有可重建的文件": "No files to rebuild",
+    # 对话 / 菜单
+    "新对话已就绪\n": "New chat is ready\n",
+    "直接输入任务开始，或输入 / 查看斜杠命令；\n左侧可切换会话 / 编辑记忆，右侧可看用量与项目文件。\n": "Type a task to begin, or / to view slash commands;\nswitch chats / edit memory on the left, view usage and project files on the right.\n",
+    "斜杠命令\n": "Slash Commands\n", "助手\n": "Assistant\n", "你\n": "You\n",
+    "复制选中": "Copy selection", "复制最后一条回答": "Copy last answer",
+    "重新生成上一条": "Regenerate last answer", "导出对话为 Markdown": "Export chat as Markdown",
+    "全选": "Select all", "复制": "Copy", "重新生成": "Regenerate", "导出": "Export",
+    "删除对话": "Delete Chat", "删除对话项目": "Delete Chat Project",
+    "重命名对话项目": "Rename Chat Project", "新的名字：": "New name:",
+    "置顶": "Pin", "取消置顶": "Unpin", "未命名": "Untitled",
+    "默认对话": "Default Chat", "未命名对话": "Untitled Chat",
+    "帮我打开 VS，新建一个 sort_demo 项目，写个冒泡排序并加注释": "Open VS Code, create a sort_demo project and write bubble sort with comments",
+    "打开 WPS，帮我写一份 300 字的自我介绍文档": "Open WPS and write a 300-word personal introduction document",
+    "在项目里新建 hello.c，写一个冒泡排序并加注释": "Create hello.c in the project with bubble sort and comments",
+    "把 main.c 里的 printf 改成 puts": "Replace printf with puts in main.c",
+    "帮我截个屏，看看屏幕上有什么": "Take a screenshot and tell me what is on screen",
+    "先点上方「选择代码项目」定好目录，再输入指令。例如：\n  · 帮我打开 VS，新建一个 sort_demo 项目，写个冒泡排序并加注释\n  · 打开 WPS，帮我写一份 300 字的自我介绍文档\n  · 在项目里新建 hello.c，写一个冒泡排序并加注释\n  · 把 main.c 里的 printf 改成 puts\n  · 帮我截个屏，看看屏幕上有什么\n左侧「工作区」切换会话 / 编辑记忆，右键会话可置顶、重命名、删除。\n输入 / 可弹出斜杠命令（/help 查看全部）；点上下文进度环看 token 构成。\n右侧「运行 / 用量 / 文件」页签可看硬件、Token 用量和项目文件树。\n右键对话区可复制 / 重新生成 / 导出对话；Ctrl+R 直接重生成。\n选择「计划」模式后它只给方案不动手；改文件前会弹出 diff 让你确认。\n": "First click \"Choose Code Project\" above to set a folder, then enter a task. Examples:\n  · Open VS Code and create a sort_demo project with bubble sort and comments\n  · Open WPS and write a 300-word personal introduction\n  · Create hello.c in the project with bubble sort and comments\n  · Replace printf with puts in main.c\n  · Take a screenshot and tell me what is on screen\nUse \"Workspace\" on the left to switch chats / edit memory; right-click a chat to pin, rename or delete it.\nType / for slash commands (/help lists all); click the context ring to see token usage.\nUse the \"Run / Usage / Files\" tabs on the right for hardware, token usage and project files.\nRight-click the chat to copy / regenerate / export; Ctrl+R regenerates.\nPlan mode only gives steps without acting; editing files opens a diff for confirmation.\n",
+    # 提示 / 状态
+    "设置已保存": "Settings saved", "已连接": "Connected", "已安装": "Installed",
+    "正在扫描本机软件…": "Scanning local apps…", "推荐模型均已安装": "All recommended models are installed",
+    "推荐模型": "Recommended model", "下载推荐模型：%s": "Download recommended model: %s",
+    "一键安装 Ollama + %s": "One-click install Ollama + %s",
+    "推荐模型都已经安装好了": "All recommended models are already installed",
+    "正在安装 %s…": "Installing %s…", "准备安装 %s…": "Preparing to install %s…",
+    "正在下载 Ollama 安装包（约 2 GB）…": "Downloading Ollama installer (~2 GB)…",
+    "正在启动 Ollama…": "Starting Ollama…", "正在下载模型 %s…": "Downloading model %s…",
+    "正在确认模型列表…": "Checking model list…", "准备中": "Preparing",
+    "未知错误": "Unknown error", "安装失败": "Install failed",
+    "已清理缓存 %s": "Cache cleaned: %s", "上下文…": "Context…",
+    "收起 / 展开左侧记忆栏。": "Collapse / expand the left memory panel.",
+    "还没有摘要。": "No summary yet.",
+    "项目：未选择（相对路径按程序目录解析）": "Project: none (relative paths resolve against the app folder)",
+    "Ollama：启动中…": "Ollama: starting…", "正在检查本地 Ollama…": "Checking local Ollama…",
+    "Ollama 未启动": "Ollama not running",
+    "正在扫描本机软件（注册表 + 常见安装目录）…": "Scanning local apps (registry + common install folders)…",
+    "正在读取 CPU / 显卡信息…": "Reading CPU / GPU information…",
+    "思考中": "Thinking",
+    "轻量代码模型，老机器/核显也能跑": "Lightweight coding model; runs on older PCs and integrated graphics",
+    "代码与日常任务最均衡，默认推荐；上下文拉 16k/32k 直接改 num_ctx 就行，不用另装变体": "Best all-round coding & daily model (default); for 16k/32k context just change num_ctx, no extra variant needed",
+    "9B，支持思考过程、识图和原生工具调用": "9B; supports reasoning, image understanding and native tool calls",
+    "中文推理带思考链，回答偏慢": "Chinese reasoning model with chain-of-thought; slower responses",
+    "14B，需要 10GB 以上显存": "14B; needs 10GB+ VRAM",
+    "32B，需要 24GB 显存，笔记本基本跑不动": "32B; needs 24GB VRAM, too heavy for most laptops",
+    "快速": "Fast", "均衡": "Balanced", "强推理": "Reasoning", "大模型": "Large",
+    "  已安装": "  Installed", "未检测到 NVIDIA 独立显卡": "No NVIDIA GPU detected",
+    "先点右上角「重新检测」读取配置": 'Click "Detect again" at top right to read hardware',
+    "正在安装模型…": "Installing model…",
+    "没扫描到可调用软件，点「重新扫描」": 'No launchable apps found; click "Rescan"',
+    "（总开关关闭，AI 目前不能启动任何软件）": " (master switch off; AI cannot launch any app)",
+    "（AI 只能启动勾选的这些）": " (AI can only launch checked apps)",
+}
+
+
+def tr(text):
+    """按当前界面语言翻译界面文案；找不到译文时原样返回。"""
+    if UI_LANG != "en" or not isinstance(text, str):
+        return text
+    if text in EN_TEXT:
+        return EN_TEXT[text]
+    # 常用动态文案
+    rules = (
+        (r"^Ollama：(.+)$", lambda m: "Ollama: " + tr(m.group(1))),
+        (r"^上下文：(.+)$", lambda m: "Context: " + m.group(1)),
+        (r"^上下文 (.+) ▾$", lambda m: "Context " + m.group(1) + " ▾"),
+        (r"^(.+) 上下文$", lambda m: m.group(1) + " context"),
+        (r"^项目：(.+)$", lambda m: "Project: " + m.group(1)),
+        (r"^对话 (\d+)$", lambda m: "Chat " + m.group(1)),
+        (r"^对话项目「(.+)」· 已恢复 (\d+) 条记录\n$", lambda m: 'Chat project "%s" · restored %s messages\n' % (m.group(1), m.group(2))),
+        (r"^已重命名为「(.+)」$", lambda m: 'Renamed to "%s"' % m.group(1)),
+        (r"^已删除对话「(.+)」$", lambda m: 'Deleted chat "%s"' % m.group(1)),
+        (r"^已切换到「(.+)」$", lambda m: 'Switched to "%s"' % m.group(1)),
+        (r"^已新建对话项目「(.+)」$", lambda m: 'Created chat project "%s"' % m.group(1)),
+        (r"^已移除：(.+)$", lambda m: "Removed: " + m.group(1)),
+        (r"^已打开：(.+)$", lambda m: "Opened: " + m.group(1)),
+        (r"^打开失败：(.+)$", lambda m: "Failed to open: " + m.group(1)),
+        (r"^正在索引 (\d+)/(\d+)：(.+)$", lambda m: "Indexing %s/%s: %s" % (m.group(1), m.group(2), m.group(3))),
+        (r"^准备索引 (\d+) 个文件…$", lambda m: "Preparing to index %s files…" % m.group(1)),
+        (r"^完成：(\d+)/(\d+) 个文件已入库$", lambda m: "Done: %s/%s files indexed" % (m.group(1), m.group(2))),
+        (r"^已清理 (\d+) 项，释放 (.+)；(\d+) 项正在被占用已跳过（(.+)）。$", lambda m: "Cleaned %s items, freed %s; skipped %s in-use items (%s)." % m.groups()),
+        (r"^已清理 (\d+) 项缓存，释放 (.+)。\n.*$", lambda m: "Cleaned %s cache items, freed %s.\nChats, memory, KB, backups and outputs were untouched." % m.groups()),
+        (r"^(\d+) 项$", lambda m: m.group(1) + " items"),
+        (r"^(\d+) 个文件 · (\d+) 个片段 · (.+)检索 · 索引 (.+)$", lambda m: "%s files · %s chunks · %s retrieval · index %s" % m.groups()),
+        (r"^(\d+) 片段 · (.+) · (.+)$", lambda m: "%s chunks · %s · %s" % m.groups()),
+        (r"^(.+)不可用：(.+)$", lambda m: "%s unavailable: %s" % (m.group(1), m.group(2))),
+        (r"^输入 (.+) · 输出 (.+) · (\d+) 轮$", lambda m: "Input %s · Output %s · %s turns" % m.groups()),
+        (r"^本次 (\d+) 轮 · (.+)$", lambda m: "This chat: %s turns · %s" % (m.group(1), m.group(2))),
+        (r"^(\d+(?:\.\d+)?) tok · 上下文 (.+)$", lambda m: "%s tok · context %s" % (m.group(1), m.group(2))),
+        (r"^(\d+(?:\.\d+)?) tok · 上下文 -$", lambda m: "%s tok · context -" % m.group(1)),
+        (r"^上下文 (.+)$", lambda m: "Context " + m.group(1)),
+        (r"^目录：(.+)$", lambda m: "Folder: " + m.group(1)),
+        (r"^留空＝默认存 (.+)（一个对话项目一个 \.md，可手动删除）。$", lambda m: "Empty = default folder: %s (one .md per chat, safe to delete)." % m.group(1)),
+        (r"^3\. 提问时程序取最相关的 (\d+) 段（最多 (\d+) 字）拼进提示词，并在回答里标（文件名）$", lambda m: "3. At question time, the top %s chunks (up to %s chars) are added to the prompt and cited as (filename)" % (m.group(1), m.group(2))),
+        (r"^(.+) (\d+)轮 · (.+)$", lambda m: "%s · %s turns · %s" % (m.group(1), m.group(2), m.group(3))),
+        (r"^(.+) 等$", lambda m: m.group(1) + " etc."),
+        (r"^(.+) 上下文$", lambda m: m.group(1) + " context"),
+        (r"^欢迎使用 (.+)\n$", lambda m: "Welcome to %s\n" % tr(m.group(1))),
+        (r"^(\d+) 核 / (\d+) 线程$", lambda m: "%s cores / %s threads" % m.groups()),
+        (r"^(.+) · 驱动 (.+)$", lambda m: "%s · driver %s" % m.groups()),
+        (r"^(.*?) (\d+) GB 可用 / (\d+) GB 总容量$", lambda m: "%s %s GB free / %s GB total" % m.groups()),
+        (r"^检测完成 · (.+)$", lambda m: "Detection complete · " + m.group(1)),
+        (r"^(\d+) GB 显存：14B 量化模型也能跑，长上下文更稳；同时开多个模型会互相抢显存。$", lambda m: "%s GB VRAM: 14B quantized models fit, long context is safer; avoid running multiple models at once." % m.group(1)),
+        (r"^(\d+) GB 显存：7B / 9B 量化模型最稳（推荐 qwen2\.5-coder:7b、qwen3\.5:9b）；14B 会溢出到内存，明显变慢。$", lambda m: "%s GB VRAM: 7B / 9B quantized models are the sweet spot (qwen2.5-coder:7b, qwen3.5:9b); 14B spills to RAM and slows down." % m.group(1)),
+        (r"^(\d+) GB 显存：建议 3B~7B 量化模型；上下文别开太大，否则会挤占显存。$", lambda m: "%s GB VRAM: 3B~7B quantized models recommended; keep context moderate to save VRAM." % m.group(1)),
+        (r"^没检测到独立显卡（内存 (\d+) GB）：建议 3B 以内的小模型，或直接用云端模型。$", lambda m: "No discrete GPU (RAM %s GB): use a small model up to 3B, or a cloud model." % m.group(1)),
+        (r"^按 (.+) GB (显存|可用内存) 估算，一次只跑一个模型；点「安装」自动下载。$", lambda m: "Estimated for %s GB %s; one model at a time; click Install to download." % (m.group(1), "VRAM" if m.group(2) == "显存" else "available RAM")),
+        (r"^识别到 (\d+) 个可调用软件 · 已勾选 (\d+) 个$", lambda m: "%s launchable apps found · %s checked" % m.groups()),
+    )
+    for pat, fn in rules:
+        m = re.match(pat, text)
+        if m:
+            return fn(m)
+    return text
+
+
+def _tr_string(value):
+    try:
+        return tr(value) if isinstance(value, str) else value
+    except Exception:
+        return value
+
+
+def _install_i18n_hooks():
+    """运行时把 Tk 控件上的中文文案统一走 tr()，切换语言后重建界面即可。"""
+    global _I18N_HOOKED
+    if _I18N_HOOKED:
+        return
+    _I18N_HOOKED = True
+
+    def wrap_widget(cls, attrs=("text",)):
+        orig = cls.__init__
+
+        def init(self, *args, **kwargs):
+            for a in attrs:
+                if a in kwargs:
+                    kwargs[a] = _tr_string(kwargs[a])
+            return orig(self, *args, **kwargs)
+        cls.__init__ = init
+
+    for cls in (tk.Label, tk.Button, tk.Menubutton, tk.Checkbutton,
+                tk.Radiobutton, tk.Message):
+        try:
+            wrap_widget(cls)
+        except Exception:
+            pass
+    try:
+        wrap_widget(tk.Wm, attrs=("title",))
+    except Exception:
+        pass
+
+    try:
+        orig_sv_init = tk.StringVar.__init__
+
+        def sv_init(self, *args, **kwargs):
+            if "value" in kwargs:
+                kwargs["value"] = _tr_string(kwargs["value"])
+            elif len(args) >= 2:
+                args = list(args)
+                args[1] = _tr_string(args[1])
+            return orig_sv_init(self, *args, **kwargs)
+        tk.StringVar.__init__ = sv_init
+
+        orig_set = tk.StringVar.set
+
+        def sv_set(self, value):
+            return orig_set(self, _tr_string(value))
+        tk.StringVar.set = sv_set
+    except Exception:
+        pass
+
+    # 运行中 configure(text=...) / title(...) 也要翻译
+    try:
+        def wrap_configure(orig):
+            def fn(self, *args, **kwargs):
+                if "text" in kwargs:
+                    kwargs["text"] = _tr_string(kwargs["text"])
+                return orig(self, *args, **kwargs)
+            return fn
+
+        _orig_cfg = tk.Misc.configure
+        tk.Misc.configure = wrap_configure(_orig_cfg)
+        tk.Misc.config = tk.Misc.configure
+
+        _orig_title = tk.Wm.title
+
+        def wm_title(self, string=None):
+            if string is not None:
+                string = _tr_string(string)
+            return _orig_title(self, string)
+        tk.Wm.title = wm_title
+    except Exception:
+        pass
+
+    try:
+        from tkinter import ttk as _ttk
+        for cls in (_ttk.Button, _ttk.Label, _ttk.Checkbutton,
+                    _ttk.Radiobutton, _ttk.Menubutton):
+            wrap_widget(cls)
+        if hasattr(_ttk, "Widget"):
+            _orig_ttk_cfg = _ttk.Widget.configure
+            _orig_tk_cfg = tk.Misc.configure
+
+            def ttk_configure(self, *args, **kwargs):
+                if "text" in kwargs:
+                    kwargs["text"] = _tr_string(kwargs["text"])
+                return _orig_ttk_cfg(self, *args, **kwargs)
+            _ttk.Widget.configure = ttk_configure
+            _ttk.Widget.config = ttk_configure
+    except Exception:
+        pass
+
+    try:
+        orig_add_command = tk.Menu.add_command
+        orig_add_cascade = tk.Menu.add_cascade
+        orig_add_check = tk.Menu.add_checkbutton
+        orig_add_radio = tk.Menu.add_radiobutton
+
+        def menu_wrap(orig):
+            def fn(self, *args, **kwargs):
+                if "label" in kwargs:
+                    kwargs["label"] = _tr_string(kwargs["label"])
+                return orig(self, *args, **kwargs)
+            return fn
+        tk.Menu.add_command = menu_wrap(orig_add_command)
+        tk.Menu.add_cascade = menu_wrap(orig_add_cascade)
+        tk.Menu.add_checkbutton = menu_wrap(orig_add_check)
+        tk.Menu.add_radiobutton = menu_wrap(orig_add_radio)
+    except Exception:
+        pass
+
+    try:
+        from tkinter import messagebox as _mb
+        for name in ("showinfo", "showwarning", "showerror", "askyesno",
+                     "askokcancel", "askquestion"):
+            orig = getattr(_mb, name)
+
+            def mb_wrap(orig=orig):
+                def fn(*args, **kwargs):
+                    args = list(args)
+                    if len(args) >= 1:
+                        args[0] = _tr_string(args[0])
+                    if len(args) >= 2:
+                        args[1] = _tr_string(args[1])
+                    if "title" in kwargs:
+                        kwargs["title"] = _tr_string(kwargs["title"])
+                    if "message" in kwargs:
+                        kwargs["message"] = _tr_string(kwargs["message"])
+                    return orig(*args, **kwargs)
+                return fn
+            setattr(_mb, name, mb_wrap())
+    except Exception:
+        pass
+
+    try:
+        from tkinter import simpledialog as _sd
+        orig = _sd.askstring
+
+        def askstring(*args, **kwargs):
+            args = list(args)
+            if len(args) >= 1:
+                args[0] = _tr_string(args[0])
+            if len(args) >= 2:
+                args[1] = _tr_string(args[1])
+            if "title" in kwargs:
+                kwargs["title"] = _tr_string(kwargs["title"])
+            if "prompt" in kwargs:
+                kwargs["prompt"] = _tr_string(kwargs["prompt"])
+            return orig(*args, **kwargs)
+        _sd.askstring = askstring
+    except Exception:
+        pass
+
+    try:
+        from tkinter import filedialog as _fd
+        for name in ("askopenfilenames", "askopenfilename", "askdirectory",
+                     "asksaveasfilename"):
+            if hasattr(_fd, name):
+                orig = getattr(_fd, name)
+
+                def fd_wrap(orig=orig):
+                    def fn(*args, **kwargs):
+                        if "title" in kwargs:
+                            kwargs["title"] = _tr_string(kwargs["title"])
+                        return orig(*args, **kwargs)
+                    return fn
+                setattr(_fd, name, fd_wrap())
+    except Exception:
+        pass
+
+
+def get_system_prompt():
+    if UI_LANG == "en":
+        return SYSTEM_PROMPT.replace(
+            "4. 回答使用简体中文，简洁直接。",
+            "4. Always answer in English, concisely and directly.")
+    return SYSTEM_PROMPT
 
 
 def base_dir():
@@ -1398,7 +1807,7 @@ class FlatCheck(tk.Frame):
         self.cv = tk.Canvas(self, width=self.box, height=self.box, bg=base_bg,
                             bd=0, highlightthickness=0, cursor="hand2")
         self.cv.pack(side="left")
-        self.lbl = tk.Label(self, text=text, bg=base_bg, fg=fg or C.TEXT,
+        self.lbl = tk.Label(self, text=tr(text), bg=base_bg, fg=fg or C.TEXT,
                             font=font or (UI_FONT, 9), cursor="hand2")
         self.lbl.pack(side="left", padx=(int(6 * scale), 0))
         for w in (self.cv, self.lbl):
@@ -1459,7 +1868,7 @@ class PillButton(tk.Canvas):
         self._font = font or (UI_FONT, 9, "bold")
         self._padx = int(padx)
         self._h = int(height)
-        self._text = str(text)
+        self._text = str(tr(text))
         self._command = command
         self._kind = kind
         self._bg = base_bg
@@ -3283,6 +3692,7 @@ class RoundButton:
         self.label = self.canvas.create_text(size / 2, size / 2 + 1, text=text,
                                              fill="#ffffff",
                                              font=(UI_FONT, 12, "bold"))
+        self.tip_text = tr(tip)
         self.canvas.bind("<Button-1>", self._click)
         self.canvas.bind("<Enter>", lambda e: self._hover(True))
         self.canvas.bind("<Leave>", lambda e: self._hover(False))
@@ -3325,8 +3735,9 @@ class App:
         import tkinter as tk
         from tkinter import ttk
 
-        global APP, GATE
+        global APP, GATE, UI_LANG
         APP = self
+        _install_i18n_hooks()
 
         self.tk = tk
         self.ttk = ttk
@@ -3410,6 +3821,12 @@ class App:
 
         cfg = load_config()
         self.cfg = cfg
+        UI_LANG = "en" if str(cfg.get("language") or "zh").lower().startswith("en") else "zh"
+        self.root.title("%s v%s" % (tr(APP_NAME), APP_VERSION))
+        if self.history and self.history[0].get("role") == "system":
+            self.history[0]["content"] = get_system_prompt()
+        else:
+            self.history.insert(0, {"role": "system", "content": get_system_prompt()})
         self.auto_ollama = bool(cfg.get("auto_start_ollama", True))
         self.close_ollama = bool(cfg.get("close_ollama", True))
         self.show_think = bool(cfg.get("show_think", True))
@@ -3782,7 +4199,7 @@ class App:
             self._drafts.pop(self.session_id, None)
         hist = [m for m in (d.get("history") or [])
                 if isinstance(m, dict) and m.get("role") in ("user", "assistant", "tool")]
-        self.history = [{"role": "system", "content": SYSTEM_PROMPT}] + hist
+        self.history = [{"role": "system", "content": get_system_prompt()}] + hist
 
         # 每个对话项目自带一份用量统计，切回来还能看到这次的 token 总量
         tot = self._new_totals()
@@ -4955,7 +5372,7 @@ class App:
         self.input.bind("<Up>", self._slash_move_up)
         self.input.bind("<Tab>", self._slash_tab)
 
-        self._ph_text = "输入你的任务，或输入 / 查看命令…"
+        self._ph_text = tr("输入你的任务，或输入 / 查看命令…")
         self._ph_on = False
         self.input.tag_configure("ph", foreground="#86868b")
         self.root.after(120, self._show_placeholder)
@@ -6206,6 +6623,22 @@ class App:
 
         opts = tk.Frame(body4, bg=C.PANEL)
         opts.pack(fill="x")
+
+        lang_row = tk.Frame(body4, bg=C.PANEL)
+        lang_row.pack(fill="x", pady=(0, px(9)))
+        tk.Label(lang_row, text="界面语言", bg=C.PANEL, fg=C.TEXT,
+                 font=(UI_FONT, 9, "bold")).pack(side="left")
+        for _code, _name in (("zh", "简体中文"), ("en", "English")):
+            _active = (UI_LANG == _code)
+            PillButton(lang_row, text=_name,
+                       command=lambda c=_code: self._set_ui_language(c),
+                       kind="primary" if _active else "secondary",
+                       height=px(30), padx=px(14), bg=C.PANEL,
+                       font=(UI_FONT, 9, "bold" if _active else "normal")
+                       ).pack(side="left", padx=(px(10), 0))
+        tk.Label(lang_row, text="Switch interface language; saved automatically.",
+                 bg=C.PANEL, fg=C.MUTED,
+                 font=(UI_FONT, 8)).pack(side="left", padx=(px(12), 0))
         self.auto_ollama_var = tk.BooleanVar(value=self.auto_ollama)
         FlatCheck(opts, text="启动时自动启动 Ollama",
                   variable=self.auto_ollama_var,
@@ -6684,6 +7117,42 @@ class App:
                  font=(UI_FONT, 7), justify="left",
                  wraplength=px(300)).pack(anchor="w", pady=(px(6), 0))
 
+    def _set_ui_language(self, lang):
+        """切换界面语言：保存配置并原地重建界面，不关闭 Ollama。"""
+        global UI_LANG
+        lang = "en" if str(lang).lower().startswith("en") else "zh"
+        if lang == UI_LANG:
+            return
+        try:
+            self._capture_draft()
+            self._save_session()
+        except Exception:
+            pass
+        try:
+            cfg = load_config()
+            cfg["language"] = lang
+            cfg["window_geom"] = self.root.geometry()
+            cfg["window_zoomed"] = (self.root.state() == "zoomed")
+            save_config(cfg)
+        except Exception:
+            pass
+        try:
+            self.stop_generation()
+        except Exception:
+            pass
+        self.monitor_stop = True
+        self._relaunch = True
+        UI_LANG = lang
+        try:
+            for _aid in self.root.tk.call("after", "info"):
+                self.root.after_cancel(_aid)
+        except Exception:
+            pass
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+
     def _save_prefs(self):
         self.auto_ollama = bool(self.auto_ollama_var.get())
         self.show_think = bool(self.show_think_var.get())
@@ -6904,12 +7373,12 @@ class App:
             top.pack(fill="x")
             tk.Label(top, text=name, bg=C.PANEL2, fg=C.TEXT,
                      font=(MONO_FONT, 10, "bold")).pack(side="left")
-            tk.Label(top, text="  " + tag, bg=C.PANEL2, fg=C.ACCENT,
+            tk.Label(top, text="  " + tr(tag), bg=C.PANEL2, fg=C.ACCENT,
                      font=(UI_FONT, 8)).pack(side="left")
             if name in installed:
                 tk.Label(top, text="  已安装", bg=C.PANEL2, fg=C.GREEN,
                          font=(UI_FONT, 8)).pack(side="left")
-            tk.Label(left, text="%.1f GB · %s" % (size, note), bg=C.PANEL2,
+            tk.Label(left, text="%.1f GB · %s" % (size, tr(note)), bg=C.PANEL2,
                      fg=C.MUTED, font=(UI_FONT, 8), anchor="w", justify="left",
                      wraplength=px(330)).pack(anchor="w", pady=(px(2), 0))
 
@@ -7670,6 +8139,9 @@ class App:
             pass
 
     def append(self, text, tag="body"):
+        # 英文界面下翻译系统提示、标签等固定文案；不翻译流式回答正文
+        if UI_LANG == "en" and tag in ("role_sys", "hint", "role_user", "role_agent"):
+            text = tr(text)
         # 只有本来就在底部才跟着滚；用户翻历史时不会被新输出强行拉回去
         stick = self._chat_at_bottom()
         if tag == "role_agent":
@@ -9287,7 +9759,12 @@ def main():
         app.run()
         return
     try:
-        App().run()
+        while True:
+            app = App()
+            app._relaunch = False
+            app.run()
+            if not getattr(app, "_relaunch", False):
+                break
     except Exception:
         err = traceback.format_exc()
         try:
