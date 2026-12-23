@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+
+# PyInstaller / 构建产物
+build/
+dist/
+*.spec
+build_assets/pybuild/
+LocalAIAgent.exe
+
+# 本机运行数据（不要提交）
+agent_config.json
+agent_log.csv
+agent_memory.json
+sessions/
+chats/
+knowledge/
+screenshots/
+!docs/screenshots/
+!docs/screenshots/*.png
+backups/
+projects/
+
+# 旧的构建/测试临时目录
+build_assets/
+*.tmp
+*.part
+*.log
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
